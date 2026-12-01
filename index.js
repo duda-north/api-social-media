@@ -69,6 +69,37 @@ app.post('/clientes', (req, res) => {
     );
 });
 
+// Atualizar dados de um cliente
+app.put('/clientes/:id', (req, res) => {
+    const { id } = req.params;
+    const { nome, instagram, plano, valor_mensal, dia_pagamento, link_drive, link_trello, status } = req.body;
+    const sql = `
+        UPDATE clientes
+        SET nome = ?, instagram = ?, plano = ?, valor_mensal = ?, dia_pagamento = ?, link_drive = ?, link_trello = ?, status = ?
+        WHERE id = ?
+    `;
+
+    db.query(
+        sql,
+        [nome, instagram, plano, valor_mensal, dia_pagamento, link_drive, link_trello, status, id],
+        (err, result) => {
+            if (err) return res.status(500).json({ erro: err.message });
+            if (result.affectedRows === 0) return res.status(404).json({ erro: 'Cliente não encontrado' });
+            res.json({ mensagem: 'Cliente atualizado com sucesso' });
+        }
+    );
+});
+
+// Remover um cliente
+app.delete('/clientes/:id', (req, res) => {
+    const { id } = req.params;
+    db.query('DELETE FROM clientes WHERE id = ?', [id], (err, result) => {
+        if (err) return res.status(500).json({ erro: err.message });
+        if (result.affectedRows === 0) return res.status(404).json({ erro: 'Cliente não encontrado' });
+        res.json({ mensagem: 'Cliente removido com sucesso' });
+    });
+});
+
 app.listen(3000, () => {
     console.log('Servidor rodando em http://localhost:3000');
 });
